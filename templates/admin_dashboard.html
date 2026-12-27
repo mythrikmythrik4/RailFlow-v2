@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block body %}
+<h1>Admin Dashboard</h1><p>Welcome, Administrator. Manage and monitor the RailFlow demonstration.</p>
+<div class="cards"><div class="card"><h3>Total bookings</h3><strong>{{ m.total }}</strong></div><div class="card"><h3>Queue</h3><strong>{{ m.in_queue }}</strong></div><div class="card"><h3>Blocked events</h3><strong>{{ m.blocked }}</strong></div></div>
+<div class="actions"><a class="button" href="{{ url_for('bookings') }}">All Bookings</a> <a class="button" href="{{ url_for('duplicates') }}">Duplicate Guard</a></div>
+<h2>Recent bookings</h2><div class="table-wrap"><table><tr><th>Booking ID</th><th>Train</th><th>Date</th><th>Status</th><th>Amount</th></tr>
+{% for b in rows %}<tr><td>{{ b.id }}</td><td>{{ b.train_id }}</td><td>{{ b.journey_date }}</td><td>{{ b.status }}</td><td>₹{{ b.amount }}</td></tr>{% else %}<tr><td colspan="5">No bookings yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

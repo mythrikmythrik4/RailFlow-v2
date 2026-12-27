@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% from "_train.html" import art with context %}
+{% block crumb %}Trains & routes{% endblock %}
+{% block body %}
+<h1>Find your train</h1>
+<form class="card search">
+  <label>From<select name="from"><option value="">Any station</option>{% for s in stations %}<option {{ 'selected' if s == src }}>{{ s }}</option>{% endfor %}</select></label>
+  <label>To<select name="to"><option value="">Any station</option>{% for s in stations %}<option {{ 'selected' if s == dst }}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Journey date<input type="date" name="date" value="{{ jdate }}" min="{{ today }}" max="{{ last_day }}"></label>
+  <label>Train type<select name="type"><option value="">All types</option>{% for k, t in templates.items() %}<option value="{{ k }}" {{ 'selected' if k == kind }}>{{ t.label }}</option>{% endfor %}</select></label>
+  <button class="btn">Search</button>
+</form>
+<p class="muted">{{ found|length }} train(s) found · Quota: Tatkal</p>
+<div class="grid">
+{% for x in found %}
+  <article class="card train">
+    {{ art(x.t) }}
+    <div class="pad">
+      <div class="tags"><span class="pill">{{ x.t.label }}</span>{% if x.t.no == '90900' %}<span class="pill amber">High demand: few seats</span>{% endif %}</div>
+      <h3>{{ x.t.name }} <small>#{{ x.t.no }}</small></h3>
+      <div class="times"><div><b>{{ x.leg.dep }}</b><small>{{ x.src }}</small></div><span>{{ x.leg.duration }} · {{ x.leg.km }} km</span>
+        <div><b>{{ x.leg.arr }}{% if x.leg.next_day %}<sup>+{{ x.leg.next_day }}</sup>{% endif %}</b><small>{{ x.dst }}</small></div></div>
+      <details><summary>Route information</summary><ol class="route">
+        {% for r in x.t.route %}<li><b>{{ r.station }}</b><span>{{ r.time }} · Day {{ r.day }} · {{ r.km }} km</span></li>{% endfor %}</ol></details>
+      <div class="classes">
+        {% for s in x.seats %}
+        {% if session.get('role') == 'admin' %}
+        <div class="class-option">
+          <b>{{ s.cls }}</b> ₹{{ s.fare }}
+          {% if s.free and not s.wl %}<em class="ok-text">{{ s.free }} seat{{ 's' if s.free != 1 }}</em>{% else %}<em class="bad-text">WL {{ s.wl + 1 }}</em>{% endif %}
+          <small>{{ CLASSES[s.cls].name }} · Admin view only</small>
+        </div>
+        {% else %}
+        <a href="{{ url_for('start', train=x.t.no, cls=s.cls, src=x.src, dst=x.dst, date=jdate) }}">
+          <b>{{ s.cls }}</b> ₹{{ s.fare }}
+          {% if s.free and not s.wl %}<em class="ok-text">{{ s.free }} seat{{ 's' if s.free != 1 }}</em>{% else %}<em class="bad-text">WL {{ s.wl + 1 }}</em>{% endif %}
+          <small>{{ CLASSES[s.cls].name }}</small></a>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </article>
+{% else %}<div class="card">No direct train for this route. Try another station pair.</div>{% endfor %}
+</div>
+{% endblock %}

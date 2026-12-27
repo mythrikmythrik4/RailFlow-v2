@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% from "_table.html" import bookings_table with context %}{% from "_train.html" import art with context %}
+{% block crumb %}Home dashboard{% endblock %}
+{% block body %}
+{% set h = picture('hero') %}
+<div class="hero {{ 'photo' if h.real }}" {% if h.real %}style="background-image:linear-gradient(90deg,rgba(7,12,30,.92),rgba(7,12,30,.35)),url('{{ url_for('static', filename=h.src) }}')"{% endif %}>
+  <div><p class="eyebrow">RAILWAY RESERVATION CONTROL CENTER</p><h1>Your turn.<br>Your seat. No duplicates.</h1>
+  <p>A virtual queue serves everyone in order, holds seats safely and blocks double bookings.</p>
+  {% if h.credit %}<small>📷 {{ h.credit.author }} · {{ h.credit.license }}</small>{% endif %}</div>
+  {% if not h.real %}<div class="hero-art"><img src="{{ url_for('static', filename=h.src) }}" alt="Modern high speed train"></div>{% endif %}
+</div>
+<form class="card search quick" action="{{ url_for('trains') }}">
+  <label>From<select name="from">{% for s in STATIONS %}<option {{ 'selected' if s == 'Bengaluru' }}>{{ s }}</option>{% endfor %}</select></label>
+  <label>To<select name="to">{% for s in STATIONS %}<option {{ 'selected' if s == 'Mysuru' }}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Journey date<input type="date" name="date" min="{{ today }}" max="{{ last_day }}"></label>
+  <button class="btn">Search trains →</button>
+</form>
+<div class="stats">
+  {% for icon, label, value, sub in [('▤','Total reservations', m.total, 'All booking records'), ('✓','Confirmed tickets', m.confirmed, 'Successful demo payments'),
+     ('!','Payment failures', m.failed, 'Failed or timed out'), ('◷','In virtual queue', m.in_queue, 'Waiting or booking'),
+     ('≡','Waiting list', m.waitlist, 'Waiting for a seat'), ('🛡','Duplicates / bots blocked', m.blocked, 'Stopped by the system')] %}
+  <div class="card stat"><i>{{ icon }}</i><div><span>{{ label }}</span><b>{{ value }}</b><small>{{ sub }}</small></div></div>
+  {% endfor %}
+</div>
+<div class="two">
+  <div class="card"><h2>Latest reservations</h2>{{ bookings_table(recent) }}</div>
+  <div class="card"><h2>Seat availability (tomorrow)</h2>
+    {% for p in popular %}<div class="row"><div><b>{{ p.t.name }}</b><small>{{ p.t.route[0].station }} → {{ p.t.route[-1].station }} · {{ p.t.route[0].time }}</small></div>
+    <span class="pill {{ 'green' if p.free > 10 else 'amber' }}">{{ p.free }} available</span></div>{% endfor %}
+  </div>
+</div>
+<div class="two">
+  <div class="card"><h2>Performance measures</h2>
+    <div class="row"><span>Average queue waiting time</span><b>{{ m.avg_wait }} s</b></div>
+    <div class="row"><span>Throughput (requests served in last 60 s)</span><b>{{ m.throughput }}</b></div>
+    <div class="row"><span>Completion rate (reached a final state)</span><b>{{ m.completion }}%</b></div>
+    <div class="row"><span>Seats sold twice / oversold classes</span><b class="ok-text">{{ m.doubles }} / {{ m.oversold }}</b></div>
+  </div>
+  <div class="card"><h2>Traffic distribution <span class="pill amber">simulated</span></h2>
+    {% for s in servers %}<div class="bar"><span>{{ s.name }}</span><div><em style="width:{{ (100 * s.n / total_requests) if total_requests else 0 }}%"></em></div><b>{{ s.n }}</b></div>{% endfor %}
+    <p class="muted">Round-robin illustration of a load balancer. The app itself runs on one laptop.</p>
+    {% if session.get('role') == 'admin' %}<form method="post" action="{{ url_for('reset') }}" data-confirm="Clear all demo bookings?"><button class="btn ghost">Reset demo data</button></form>{% endif %}
+  </div>
+</div>
+{% endblock %}

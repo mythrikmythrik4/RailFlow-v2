@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>How the system works</h1>
+<div class="flow">
+{% for t, d in [('Search','Pick route, date and class'),('Bot check','A quick human test'),('Queue','First in, first out'),('Seat hold','2 minutes to pay'),('Payment','Success, failure or timeout'),('Ticket','Seat number and booking ID')] %}
+<div class="card"><i>{{ loop.index }}</i><h3>{{ t }}</h3><p>{{ d }}</p></div>
+{% endfor %}
+</div>
+<div class="card"><h2>Proposed architecture (from our presentation)</h2>
+<p class="muted">AI bot detection, demand prediction and auto-scaling are the proposed design. This prototype uses a rule based check and a simulated load balancer.</p>
+<a href="{{ url_for('static', filename='img/workflow.png') }}" target="_blank"><img class="diagram" src="{{ url_for('static', filename='img/workflow.png') }}" alt="System workflow diagram"></a></div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card" style="max-width:480px;margin:40px auto;padding:28px">
+<h1>Create user account</h1><p class="muted">Register to use the RailFlow booking demo.</p>
+<form method="post"><label>Username</label><input name="username" required minlength="3" autocomplete="username" style="width:100%;margin:8px 0 18px;padding:12px"><label>Password</label><input type="password" name="password" required minlength="6" autocomplete="new-password" style="width:100%;margin:8px 0 18px;padding:12px"><button class="btn" type="submit">Create account</button></form>
+<p>Already registered? <a href="{{ url_for('login') }}">User login</a></p>
+</div>
+{% endblock %}

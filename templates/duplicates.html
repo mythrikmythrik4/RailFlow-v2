@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block crumb %}Duplicate prevention{% endblock %}
+{% block body %}
+<h1>🛡 Duplicate booking prevention</h1>
+<div class="stats">
+  <div class="card stat"><i>🛡</i><div><span>Attempts blocked</span><b>{{ m.blocked }}</b><small>Duplicates and bots</small></div></div>
+  <div class="card stat"><i>✓</i><div><span>Seats sold twice</span><b class="ok-text">{{ m.doubles }}</b><small>Checked live in database</small></div></div>
+  <div class="card stat"><i>✓</i><div><span>Oversold classes</span><b class="ok-text">{{ m.oversold }}</b><small>Never below zero seats</small></div></div>
+</div>
+<div class="guards">
+  {% for n, title, text in [
+   (1,'Same seat, two people','A UNIQUE database rule allows each seat number only one owner.'),
+   (2,'Same passenger twice','Name + age + gender can have only one active ticket per train per date.'),
+   (3,'Two places in the queue','One user can hold only one active queue token.'),
+   (4,'Double click / refresh','Every form carries a one-time request key. A repeat returns the same booking.'),
+   (5,'Paying twice','A confirmed ticket ignores any further payment request.')] %}
+  <div class="card guard"><i>{{ n }}</i><h3>{{ title }}</h3><p>{{ text }}</p></div>
+  {% endfor %}
+</div>
+<div class="card"><h2>Try it live</h2>
+  <form method="post" data-once>
+    <button class="btn" name="test" value="double_click">Test double click</button>
+    <button class="btn" name="test" value="same_passenger">Test same passenger twice</button>
+    <button class="btn red" name="test" value="race">⚡ 20 users fight for 1 seat</button>
+  </form>
+  {% if result %}<div class="alert ok"><b>{{ result.title }}</b>{% for l in result.lines %}<div>{{ l }}</div>{% endfor %}</div>{% endif %}
+</div>
+<div class="card"><h2>Blocked attempts log</h2>
+  {% for e in events %}<div class="row"><span>{{ e.message }}</span><small>{{ e.at|clock }}</small></div>{% else %}<p class="muted">Nothing blocked yet. Run a test above.</p>{% endfor %}
+</div>
+{% endblock %}

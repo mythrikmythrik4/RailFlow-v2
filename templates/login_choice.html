@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block body %}
+<div class="hero"><h1>Welcome to RailFlow</h1><p>Choose your portal to continue.</p>
+<div class="actions"><a class="button" href="{{ url_for('user_login') }}">User Login</a> <a class="button" href="{{ url_for('user_register') }}">Create User Account</a> <a class="button" href="{{ url_for('admin_login') }}">Admin Login</a></div></div>
+{% endblock %}

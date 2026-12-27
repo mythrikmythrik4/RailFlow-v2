@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Administrator dashboard</h1><p class="muted">Manage and review activity in the RailFlow demonstration system.</p>
+<div class="card"><h2>Registered users ({{ users|length }})</h2>
+{% if users %}<div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>Username</th><th>Registered</th></tr></thead><tbody>{% for u in users %}<tr><td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.created|clock }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p>No users registered yet.</p>{% endif %}</div>
+<div class="card" style="margin-top:20px"><h2>All bookings ({{ rows|length }})</h2>
+{% if rows %}<div style="overflow-x:auto"><table><thead><tr><th>Booking ID</th><th>Train</th><th>Date</th><th>Class</th><th>Route</th><th>Status</th><th>Amount</th></tr></thead><tbody>{% for b in rows %}<tr><td><a href="{{ url_for('booking', booking_id=b.id) }}">{{ b.id }}</a></td><td>{{ b.train_id }}</td><td>{{ b.journey_date }}</td><td>{{ b.cls }}</td><td>{{ b.source }} → {{ b.destination }}</td><td>{{ b.status }}</td><td>₹{{ b.amount }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p>No bookings yet.</p>{% endif %}</div>
+{% endblock %}

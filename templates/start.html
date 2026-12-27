@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_train.html" import art with context %}
+{% block crumb %}Bot check{% endblock %}
+{% block body %}
+<div class="card narrow">
+  {{ art(train) }}
+  <div class="pad">
+    <h2>Quick human check</h2>
+    <p class="muted">{{ train.name }} · {{ choice.src }} → {{ choice.dst }} · {{ choice.cls }} · {{ choice.date }}</p>
+    <form method="post" data-once>
+      <label>What is {{ a }} + {{ b }}?<input name="answer" inputmode="numeric" required autofocus autocomplete="off"></label>
+      <input name="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn">Join virtual queue</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

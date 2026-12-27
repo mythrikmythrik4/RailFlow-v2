@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% from "_table.html" import bookings_table with context %}
+{% block crumb %}Bookings & payment{% endblock %}
+{% block body %}
+<h1>Bookings & payment</h1>
+<p class="muted">Open a booking to pay, retry, cancel or print the ticket.</p>
+<div class="card">{{ bookings_table(rows) }}</div>
+{% endblock %}

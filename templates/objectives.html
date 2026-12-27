@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block crumb %}Project objectives{% endblock %}
+{% block body %}
+<p class="eyebrow">BCS568 MINI PROJECT</p>
+<h1>The IRCTC Tatkal and High-Demand Ticket Booking System</h1>
+<div class="card obj"><i>1</i><div><h2>Virtual queue with FIFO admission</h2>
+  <p>To design a web-based prototype that organizes passenger requests using a virtual queue and a clearly defined FIFO admission policy.</p>
+  <p class="shown">✔ Shown in: queue room, live position and wait time, rush simulator. Average wait now: <b>{{ m.avg_wait }} s</b></p>
+  <a class="btn" href="{{ url_for('queue_room') }}">Demonstrate →</a></div></div>
+<div class="card obj"><i>2</i><div><h2>Train search and route information</h2>
+  <p>To demonstrate train search and route information using sample or publicly sourced timetable details, with simulated seat availability.</p>
+  <p class="shown">✔ Shown in: {{ count }} sample trains, station search, stop-by-stop routes, live seat counts.</p>
+  <a class="btn" href="{{ url_for('trains') }}">Demonstrate →</a></div></div>
+<div class="card obj"><i>3</i><div><h2>Booking states and duplicate prevention</h2>
+  <p>To model booking states and update prototype inventory in a controlled manner to illustrate prevention of duplicate or conflicting reservations.</p>
+  <p class="shown">✔ Shown in: HELD → CONFIRMED / FAILED / EXPIRED / CANCELLED / WAITLIST, and five duplicate guards. Attempts blocked so far: <b>{{ m.blocked }}</b></p>
+  <a class="btn" href="{{ url_for('duplicates') }}">Demonstrate →</a></div></div>
+<div class="card"><h2>Techniques used</h2><div class="scroll"><table>
+  <tr><th>Technique</th><th>How to see it</th></tr>
+  {% for a, b in [('FIFO','Queue room and waiting list are served in joining order'),('Temporary seat hold','Countdown on the payment screen'),
+    ('Payment status verification','Success and failure buttons'),('Automatic seat allocation','Seat numbers on the booking'),
+    ('Automatic seat recovery','Fail, cancel or let the timer end'),('Waiting-list promotion','Cancel a ticket on Tatkal Rush Demo Special'),
+    ('Timeout mechanism','Seat hold ends after 2 minutes, booking window after 3'),('Bot check','Sum question, hidden trap field and speed check (rule based, not AI)')] %}
+  <tr><td><b>{{ a }}</b></td><td>{{ b }}</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

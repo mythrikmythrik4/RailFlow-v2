@@ -1,0 +1,7 @@
+{% macro art(t) %}
+{% set p = train_picture(t) %}
+<figure class="shot {{ 'real' if p.real else 'slide' }}">
+  <img src="{{ url_for('static', filename=p.src) }}" alt="{{ t.label if not p.real else (p.credit.title if p.credit else t.label) }}" loading="lazy">
+  {% if p.credit %}<figcaption><a href="{{ p.credit.page }}" target="_blank" rel="noopener">📷 {{ p.credit.author }} · {{ p.credit.license }}</a></figcaption>{% endif %}
+</figure>
+{% endmacro %}

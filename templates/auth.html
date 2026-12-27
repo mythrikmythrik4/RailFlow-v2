@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block body %}
+<section class="panel" style="max-width:520px;margin:30px auto"><h1>{{ heading }}</h1>
+<form method="post" action="{{ action }}">
+{% if register %}<label>Full name</label><input name="name" required maxlength="80">{% endif %}
+<label>{% if admin %}Admin username{% else %}Email address{% endif %}</label><input name="email" type="{% if admin %}text{% else %}email{% endif %}" required>
+<label>Password</label><input name="password" type="password" required {% if register %}minlength="6"{% endif %}>
+<button type="submit">{{ 'Register' if register else 'Login' }}</button></form>
+{% if not register and not admin %}<p>New user? <a href="{{ url_for('user_register') }}">Create an account</a></p>{% endif %}
+</section>{% endblock %}

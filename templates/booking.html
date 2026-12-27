@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block crumb %}Booking {{ b.id }}{% endblock %}
+{% block body %}
+<h1>{{ {'HELD':'Complete your payment','CONFIRMED':'Ticket confirmed 🎉','WAITLIST':'You are on the waiting list','FAILED':'Payment failed','EXPIRED':'Seat hold expired','CANCELLED':'Booking cancelled'}[b.status] }}</h1>
+<div class="steps">{% for s in ['Queue','Seat hold','Payment','Ticket'] %}<span class="{{ 'done' if loop.index <= {'WAITLIST':1,'FAILED':2,'EXPIRED':2,'CANCELLED':1,'HELD':2,'CONFIRMED':4}[b.status] }}">{{ loop.index }}. {{ s }}</span>{% endfor %}</div>
+{% if b.note %}<div class="alert {{ 'ok' if b.status == 'HELD' else 'bad' }}">{{ b.note }}</div>{% endif %}
+<div class="ticket card">
+  <div class="ticket-head"><div><small>BOOKING ID</small><b>{{ b.id }}</b></div><span class="pill s-{{ b.status }}">{{ b.status }}{% if b.wl_position %} #{{ b.wl_position }}{% endif %}</span></div>
+  <div class="pad">
+    <h3>{{ b.train.name }} <small>#{{ b.train.no }}</small></h3>
+    <div class="times"><div><b>{{ b.leg.dep }}</b><small>{{ b.source }}</small></div><span>{{ b.journey_date }} · {{ CLASSES[b.cls].name }}</span><div><b>{{ b.leg.arr }}</b><small>{{ b.destination }}</small></div></div>
+    <div class="scroll"><table><tr><th>Passenger</th><th>Age</th><th>Gender</th><th>Preference</th><th>Seat</th></tr>
+      {% for p in b.passengers %}<tr><td>{{ p.name }}</td><td>{{ p.age }}</td><td>{{ p.gender }}</td><td>{{ p.berth }}</td><td><b>{{ b.cls ~ '-' ~ p.seat_no if p.seat_no else '—' }}</b></td></tr>{% endfor %}
+    </table></div>
+    <h2>Total ₹{{ b.amount }}</h2>
+  </div>
+</div>
+<div class="actions">
+{% if b.status == 'HELD' %}
+  <div class="card"><h2>Dummy payment</h2>
+    <p>Seats are held for <b class="timer" data-countdown="{{ b.seconds_left }}" data-url="{{ url_for('booking', booking_id=b.id) }}"></b></p>
+    <p class="muted">No card or UPI details are needed. Choose the outcome to demonstrate.</p>
+    <form method="post" action="{{ url_for('booking_action', booking_id=b.id, action='pay') }}" data-once>
+      <button class="btn green" name="outcome" value="success">✓ Pay ₹{{ b.amount }} (success)</button>
+      <button class="btn red" name="outcome" value="fail">✕ Simulate failure</button>
+    </form>
+  </div>
+{% endif %}
+{% if b.status in ['FAILED','EXPIRED'] %}<form method="post" action="{{ url_for('booking_action', booking_id=b.id, action='retry') }}" data-once><button class="btn">↻ Retry booking</button></form>{% endif %}
+{% if b.status == 'CONFIRMED' %}
+  <div class="alert ok">📩 Simulated SMS/e-mail: "RailFlow: ticket {{ b.id }} is confirmed."</div>
+  <button class="btn" onclick="window.print()">🖨 Print e-ticket</button>
+{% endif %}
+{% if b.status in ['HELD','CONFIRMED','WAITLIST'] %}<form method="post" action="{{ url_for('booking_action', booking_id=b.id, action='cancel') }}" data-confirm="Cancel this booking?"><button class="btn ghost">Cancel booking</button></form>{% endif %}
+</div>
+{% endblock %}
+{% block script %}{% if b.status == 'WAITLIST' %}<script>setTimeout(() => location.reload(), 4000);</script>{% endif %}{% endblock %}

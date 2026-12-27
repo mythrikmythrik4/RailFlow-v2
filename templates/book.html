@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% from "_train.html" import art with context %}
+{% block crumb %}Booking window{% endblock %}
+{% block body %}
+<h1>Passenger details</h1>
+<div class="alert ok">You are in the booking window. Time left: <b data-countdown="{{ q.seconds_left }}" data-url="{{ url_for('queue_room') }}"></b></div>
+{% if error %}<div class="alert bad">🛡 {{ error }}{% if error.existing %} <a href="{{ url_for('booking', booking_id=error.existing) }}">Open that booking</a>{% endif %}</div>{% endif %}
+<div class="two wide">
+  <form method="post" class="card" data-once>
+    <input type="hidden" name="request_key" value="{{ request_key }}">
+    {% for i in range(4) %}
+    <div class="passenger">
+      <label>Passenger {{ i + 1 }} name<input name="name" maxlength="40" {{ 'required' if i == 0 }} value="{{ request.form.getlist('name')[i] if request.form.getlist('name')|length > i }}"></label>
+      <label>Age<input name="age" type="number" min="1" max="120" value="{{ request.form.getlist('age')[i] if request.form.getlist('age')|length > i }}"></label>
+      <label>Gender<select name="gender">{% for g in ['Female','Male','Other'] %}<option {{ 'selected' if request.form.getlist('gender')|length > i and request.form.getlist('gender')[i] == g }}>{{ g }}</option>{% endfor %}</select></label>
+      <label>Berth / seat<select name="berth">{% for o in ['No preference','Lower','Middle','Upper','Window'] %}<option>{{ o }}</option>{% endfor %}</select></label>
+    </div>
+    {% endfor %}
+    <p class="muted">Leave unused rows empty. Berth choice is recorded as a preference only.</p>
+    <button class="btn">Hold seats and continue to payment</button>
+  </form>
+  <div class="card">
+    {{ art(train) }}
+    <div class="pad"><h3>{{ train.name }}</h3>
+    <p>{{ choice.src }} {{ leg.dep }} → {{ choice.dst }} {{ leg.arr }}</p>
+    <p>{{ choice.date }} · {{ CLASSES[choice.cls].name }}</p>
+    <p><b>₹{{ fare }}</b> per passenger (includes Tatkal charge)</p>
+    <span class="pill {{ 'green' if free else 'amber' }}">{{ free ~ ' seats available' if free else 'No seats: you will join the waiting list' }}</span></div>
+  </div>
+</div>
+{% endblock %}

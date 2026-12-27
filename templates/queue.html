@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block crumb %}Virtual queue room{% endblock %}
+{% block body %}
+<h1>Virtual queue room</h1>
+<p class="muted">First In, First Out. Only {{ size }} people are inside the booking window at a time.</p>
+<div class="two">
+  <div class="card center">
+    <p class="eyebrow">YOUR STATUS</p>
+    <div id="big" class="big">–</div>
+    <p id="msg">You are not in the queue.</p>
+    <a id="go" class="btn" href="{{ url_for('book') }}" hidden>Enter booking window →</a>
+    <a class="btn ghost" href="{{ url_for('trains') }}">Choose a train</a>
+  </div>
+  <div class="card">
+    <h2>Live line</h2>
+    <p class="muted">Green = in booking window · Grey = waiting · Blue ring = you</p>
+    <div id="line" class="line"></div>
+    <form method="post" action="{{ url_for('rush') }}" data-once><button class="btn">⚡ Simulate Tatkal rush (+12 passengers)</button></form>
+    <p class="muted">Tip: press this first, then pick a train, to watch yourself move up the line.</p>
+  </div>
+</div>
+{% endblock %}
+{% block script %}<script>watchQueue("{{ url_for('queue_api') }}");</script>{% endblock %}

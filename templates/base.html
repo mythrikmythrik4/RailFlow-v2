@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RailFlow · Smart Tatkal Booking</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=2) }}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{{ url_for('dashboard') }}"><span class="logo">R</span><div>RailFlow<small>SMART TATKAL BOOKING</small></div></a>
+  <nav>
+    {% for key, href, label in [
+      ('home', url_for('dashboard'), 'Home'), ('trains', url_for('trains'), 'Trains'),
+      ('queue', url_for('queue_room'), 'Queue room'),
+      ('status', url_for('status'), 'Ticket status'),
+      ('how', url_for('how'), 'How it works'), ('gallery', url_for('gallery'), 'World trains'),
+      ('objectives', url_for('objectives'), 'Objectives')] %}
+    <a href="{{ href }}" class="{{ 'on' if page == key }}">{{ label }}</a>
+    {% endfor %}
+    {% if session.get('role') == 'admin' %}<a href="{{ url_for('admin_dashboard') }}">Admin Panel</a><a href="{{ url_for('bookings') }}">Bookings</a><a href="{{ url_for('duplicates') }}">Duplicate Guard</a>{% elif session.get('role') == 'user' %}<a href="{{ url_for('logout') }}">Logout</a>{% else %}<a href="{{ url_for('login_choice') }}">Login</a>{% endif %}
+    {% if session.get('role') == 'admin' %}<a href="{{ url_for('logout') }}">Logout</a>{% endif %}
+  </nav>
+</header>
+<main>
+  <section class="content">
+    {% for kind, msg in get_flashed_messages(with_categories=true) %}<div class="alert {{ kind }}">{{ msg }}</div>{% endfor %}
+    {% block body %}{% endblock %}
+  </section>
+</main>
+<footer><div><b>RailFlow</b> · BCS568 Mini Project · Dept. of CSE, CCVTU Chintamani</div>
+<div>Kavya S V · Mallika S V · Mythri K · Rekhavathi D · Guide: Meenakshi mam</div>
+<small>Demo system: sample train data and simulated payments. No real ticket is issued. Photos are illustrative.</small></footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block script %}{% endblock %}
+</body>
+</html>

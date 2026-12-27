@@ -1,0 +1,12 @@
+{% macro bookings_table(rows) %}
+{% if rows %}
+<div class="scroll"><table>
+  <tr><th>Booking ID</th><th>Train</th><th>Route</th><th>Date</th><th>Amount</th><th>Status</th></tr>
+  {% for r in rows %}
+  <tr><td><a href="{{ url_for('booking', booking_id=r.id) }}">{{ r.id }}</a></td><td>{{ TRAINS[r.train_id].name }}</td>
+  <td>{{ r.source }} → {{ r.destination }}</td><td>{{ r.journey_date }}</td><td>₹{{ r.amount }}</td>
+  <td><span class="pill s-{{ r.status }}">{{ r.status }}</span></td></tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="muted">No bookings yet. <a href="{{ url_for('trains') }}">Search a train</a> to make the first one.</p>{% endif %}
+{% endmacro %}

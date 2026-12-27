@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Trains of the world</h1>
+<p class="muted">How high speed and scenic rail looks around the world.</p>
+<div class="grid">
+{% for key, name, country in world %}{% set p = picture(key) %}
+<article class="card train">
+  <figure class="shot {{ 'real' if p.real else 'slide' }}"><img src="{{ url_for('static', filename=p.src) }}" alt="{{ name }}">
+  {% if p.credit %}<figcaption><a href="{{ p.credit.page }}" target="_blank" rel="noopener">📷 {{ p.credit.author }} · {{ p.credit.license }}</a></figcaption>{% endif %}</figure>
+  <div class="pad"><h3>{{ name }}</h3><span class="pill">{{ country }}</span>{% if not p.real %}<p class="muted">Photo not downloaded yet. Run get_photos.py.</p>{% endif %}</div>
+</article>
+{% endfor %}
+</div>
+{% if credits %}<div class="card"><h2>Photo credits (Wikimedia Commons)</h2>
+{% for c in credits %}<div class="row"><a href="{{ c.page }}" target="_blank" rel="noopener">{{ c.title }}</a><small>{{ c.author }} · {{ c.license }}</small></div>{% endfor %}</div>{% endif %}
+{% endblock %}

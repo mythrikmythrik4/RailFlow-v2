@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block crumb %}Ticket status{% endblock %}
+{% block body %}
+<div class="card narrow"><div class="pad"><h1>Check ticket status</h1>
+<p class="muted">Enter the booking ID shown on your ticket, for example RF-1A2B3C4D.</p>
+<form><label>Booking ID<input name="ref" required maxlength="11" placeholder="RF-XXXXXXXX"></label><button class="btn">Check status</button></form></div></div>
+{% endblock %}
